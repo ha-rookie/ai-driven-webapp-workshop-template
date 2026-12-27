@@ -1,0 +1,14 @@
+# Local-only credentials and settings
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.pfx
+credentials.json
+service-account*.json
+node_modules/
+dist/
+.DS_Store
+Thumbs.db
