@@ -22,7 +22,14 @@ AIにコードを書かせるだけでなく、業務の困り事を言語化し
 - 状態の更新は証跡に基づく。未確認を完了にしない。
 
 ## 演習
-[期限管理の架空事例](examples/deadline-tracker.md) を使うか、自分の題材を選ぶ。最初は静的HTML/CSS/JavaScriptで十分か検討する。完成したアプリは含まれていない。ローカルで実際に操作し、正常・境界・異常系を確認する。Cloudflare等での公開は必要なときに公開範囲と条件を判断する。
+[期限管理の架空事例](examples/deadline-tracker.md) を使うか、自分の題材を選ぶ。最初は静的HTML/CSS/JavaScriptで十分か検討する。public/index.htmlは配信確認用のHello Worldのみで、完成した業務アプリは含まれていない。ローカルで実際に操作し、正常・境界・異常系を確認する。Cloudflare等での公開は必要なときに公開範囲と条件を判断する。
+
+## 共通部品とCI・配信
+- [共通UI部品](docs/common-components.md)：フォーム、ボタン、カード、通知、表を最小CSSで用意。単一HTML演習ではCSSをstyle内へ貼り込むこともできる。
+- [Cloudflare設定・配信手順](docs/CLOUDFLARE_SETUP.md)：人は初回のアカウント固有設定・配信承認・画面確認のみ。AIがGitHub Issue/PR/CIを進め、承認済みの配信依頼PRをマージしてGitHub ActionsでWrangler配信する。
+- 通常CIはPRとmainへのpushで自動起動。配信専用マーカーがない初期状態や通常のPR/main更新ではCloudflare配信しない。マーカーを作成する前には公開対象・専用プロジェクト・承認対象SHAを確認する。
+- 人にCIやActionsの起動・再実行、Wranglerコマンド、Cloudflare Dashboard配信の操作を求めない。AIが許可された経路で実行し、結果を読んで報告する。未実行は未実行と扱う。
+- 演習のHTMLはpublic/index.htmlに保存する。安定マーカーworkshop-app-readyを保持する。外部配信せずローカルで確認できる。
 
 ## ライセンス
 [MIT License](LICENSE)
