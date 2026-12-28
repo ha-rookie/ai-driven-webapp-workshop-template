@@ -10,6 +10,6 @@
 
 合意した設計とWBSをDriveへ保存して読戻し、WBS IDをIssueへ対応づける。いきなり実装せず、Issueの受入条件を満たす最小の変更に進む。Driveへの保存もGitHub操作も実際の結果を確認する。
 
-CI・配信はAGENTS.mdの必須ルールとdocs/CLOUDFLARE_SETUP.mdを適用する。人にGitHub Actionsの実行・再実行やCloudflare配信操作を頼まない。本人の承認後、Claudeが許可されたGitHub操作経路で起動し、証跡を回収する。実行不能は理由を報告し、手動操作を人に転嫁しない。
+CI・配信はAGENTS.mdの必須ルールとdocs/CLOUDFLARE_SETUP.mdを適用する。人にGitHub Actionsの実行・再実行やCloudflare配信操作を頼まない。本人の承認後、Claudeが許可されたGitHub操作経路で起動し、証跡を回収する。実行不能は理由を報告し、手動操作を人に転嫁しない。配信は公開可能な架空データのPublic repo・main限定Environmentに限る。PRの秘密なし事前検証、最新base、固定HEADの承認、CI証跡を確認する。接続不成立ならローカル演習へ切り替える。
 
 利用者への初回質問例：「誰の、どんな困り事を解決しますか？ 今回の180分で確認できる成功条件を一緒に決めましょう。」

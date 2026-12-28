@@ -14,8 +14,8 @@
 ## CI・配信の実行責任（必須）
 - CIはPR/main pushで起動し、AIが適用範囲・結果・対象SHAを確認する。CI失敗時はAIが原因を調べ、必要な修正を同じ作業で進める。
 - GitHub Actionsの起動、Run workflow、Re-run jobs、Wrangler、Cloudflareの配信操作を人に依頼しない。自分で利用できる正規のGitHub操作経路を確認し、必要な前提を満たした許可範囲内で実行する。
-- deployは[Cloudflare配信手順](docs/CLOUDFLARE_SETUP.md)のGitHub Actions経路のみ。人は初回アカウント固有のSecrets/Variables設定・公開の個別承認・固定HEADマージ承認・実機受入に専念する。通常のPRやmain pushでは配信しない。
-- 配信マーカー専用PRは承認対象main SHA、専用project、操作ID、公開確認を固定し、本人承認後にAIがマージする。対象変更・実行失敗・権限不足時は停止し、AIが証跡から代替経路または修正を検討する。実行手段がなければ未実施の理由を報告し、人への操作依頼で代用しない。
+- deployは[Cloudflare配信手順](docs/CLOUDFLARE_SETUP.md)のGitHub Actions経路のみ。人は初回アカウント固有のSecrets/Variables設定・公開の個別承認・固定HEADマージ承認・実機受入に専念する。通常のPRやmain pushでは配信しない。GitHub Freeで配信できる演習は架空データのみのPublic repoかつmain限定workshop-pages Environmentに限定する。Cloudflare SecretsはEnvironmentにだけ登録し、repo単位に置かない。Privateは秘密値なしのローカル演習。
+- 配信マーカー専用PRは承認対象main SHA、専用project、操作ID、公開確認を固定し、本人承認後にAIがマージする。PRの秘密なし事前検証と最終main/base照合を確認し、対象変更・実行失敗・権限不足時は停止し、AIが証跡から代替経路または修正を検討する。実行手段がなければ未実施の理由を報告し、人への操作依頼で代用しない。
 - CI成功、GitHub Actions実行、HTTP/公開SHA照合、人による受入をそれぞれ別に記録する。未承認の配信・課金・認証変更はしない。
 
 ## 公開・データ
