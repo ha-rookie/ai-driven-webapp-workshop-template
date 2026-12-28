@@ -10,17 +10,22 @@ concurrency:
   group: workshop-pages
   cancel-in-progress: false
 jobs:
-  deploy:
+  preflight:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 5
+    outputs:
+      first_create: ${{ steps.request.outputs.first_create }}
+      operation: ${{ steps.request.outputs.operation }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
           fetch-depth: 0
+          persist-credentials: false
       - name: Validate deployment request
         id: request
         env:
           BEFORE_SHA: ${{ github.event.before }}
+          REPO_PRIVATE: ${{ github.event.repository.private }}
           PAGES_PROJECT_NAME: ${{ vars.PAGES_PROJECT_NAME }}
         run: bash scripts/validate-deploy-request.sh
       - name: Verify merged PR origin
@@ -40,31 +45,52 @@ jobs:
           done
           echo "::error::mainへのマージ済みPRの証跡なし。"; exit 1
       - name: Static CI preflight
-        run: bash scripts/validate-static.sh
+        run: |
+          bash scripts/validate-static.sh
+          bash scripts/test-deploy-request.sh
+  deploy:
+    needs: preflight
+    if: github.event.repository.private == false && github.run_attempt == 1
+    environment: workshop-pages
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
       - name: Stage static files
         run: |
           set -euo pipefail
           mkdir -p "$RUNNER_TEMP/workshop-site"
           cp -a public/. "$RUNNER_TEMP/workshop-site/"
           printf '%s\n' "$GITHUB_SHA" > "$RUNNER_TEMP/workshop-site/release.txt"
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
         with:
           node-version: "22"
+      - name: Install locked Wrangler without Cloudflare credentials
+        env:
+          WRANGLER_SEND_METRICS: "false"
+        run: |
+          set -euo pipefail
+          npm ci --ignore-scripts --no-audit --no-fund
+          node_modules/.bin/wrangler --version
       - name: Validate credentials
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
         run: |
           set -euo pipefail
-          [[ -n "$CLOUDFLARE_API_TOKEN" && "$CLOUDFLARE_ACCOUNT_ID" =~ ^[0-9a-fA-F]{32}$ ]]
+          [[ -n "$CLOUDFLARE_API_TOKEN" && "$CLOUDFLARE_ACCOUNT_ID" =~ ^[0-9a-fA-F]{32}$ ]] || { echo "::error::workshop-pages EnvironmentのSecret設定を確認"; exit 1; }
       - name: Create project on first approved run
-        if: steps.request.outputs.first_create == 'true'
+        if: needs.preflight.outputs.first_create == 'true'
         working-directory: ${{ runner.temp }}/workshop-site
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
           PAGES_PROJECT_NAME: ${{ vars.PAGES_PROJECT_NAME }}
-        run: npx --yes wrangler@4.34.0 pages project create "$PAGES_PROJECT_NAME" --production-branch main
+        run: |
+          "$GITHUB_WORKSPACE/node_modules/.bin/wrangler" pages project create "$PAGES_PROJECT_NAME" --production-branch main
       - name: Verify Direct Upload project
         id: project
         env:
@@ -85,11 +111,12 @@ jobs:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
           PAGES_PROJECT_NAME: ${{ vars.PAGES_PROJECT_NAME }}
-        run: npx --yes wrangler@4.34.0 pages deploy . --project-name "$PAGES_PROJECT_NAME" --branch main
+        run: |
+          "$GITHUB_WORKSPACE/node_modules/.bin/wrangler" pages deploy . --project-name "$PAGES_PROJECT_NAME" --branch main
       - name: Verify live response
         env:
           SITE_URL: ${{ steps.project.outputs.url }}
-          OPERATION_ID: ${{ steps.request.outputs.operation }}
+          OPERATION_ID: ${{ needs.preflight.outputs.operation }}
           TARGET_SHA: ${{ github.event.before }}
         run: |
           set -euo pipefail
